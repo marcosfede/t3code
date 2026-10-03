@@ -58,7 +58,13 @@ const sentBy = <E>(
   program: (
     analytics: AnalyticsService.AnalyticsService["Service"],
   ) => Effect.Effect<void, E, never>,
-  { env = {}, policy, settings = {}, statuses = [204], holdFirstSend }: Harness = {},
+  {
+    env = { T3CODE_TELEMETRY_ENABLED: "true" },
+    policy,
+    settings = {},
+    statuses = [204],
+    holdFirstSend,
+  }: Harness = {},
 ) =>
   Effect.gen(function* () {
     const requests: Array<HttpClientRequest.HttpClientRequest> = [];
@@ -458,7 +464,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
               delete env.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING;
               yield* analytics.record("feature.used", feature("opted_out"));
               yield* analytics.flush;
-              delete env.T3CODE_TELEMETRY_ENABLED;
+              env.T3CODE_TELEMETRY_ENABLED = "true";
               yield* analytics.record("feature.used", feature("allowed"));
               yield* analytics.flush;
             }),
@@ -518,10 +524,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
         policy: { schemaVersion: 1, organization: "Example Corp", limits: { telemetry: false } },
       });
       assert.deepEqual(denied, []);
+      assert.deepEqual(yield* sentBy(record, { env: {} }), []);
+      assert.deepEqual(yield* sentBy(record, { env: { T3CODE_TELEMETRY_TIER: "full" } }), []);
       const ci = yield* sentBy(record, { env: { CI: "true" } });
       assert.deepEqual(ci, []);
       assert.lengthOf(
-        yield* sentBy(record, { env: { CI: "true", T3CODE_TELEMETRY_TIER: "full" } }),
+        yield* sentBy(record, {
+          env: { CI: "true", T3CODE_TELEMETRY_ENABLED: "true", T3CODE_TELEMETRY_TIER: "full" },
+        }),
         1,
       );
     }),
