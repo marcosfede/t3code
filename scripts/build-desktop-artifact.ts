@@ -1310,7 +1310,8 @@ function normalizePasskeyRpDomain(value: string): string {
 
 export function resolveMacPasskeySigningConfiguration(
   env: Readonly<Record<string, string | undefined>>,
-): MacPasskeySigningConfiguration {
+): MacPasskeySigningConfiguration | undefined {
+  if (env.T3CODE_MACOS_SELF_SIGN_IDENTITY?.trim()) return undefined;
   const teamId = env.T3CODE_APPLE_TEAM_ID?.trim().toUpperCase() ?? "";
   if (!APPLE_TEAM_ID_PATTERN.test(teamId)) {
     throw new InvalidAppleTeamIdError({ teamId });
@@ -3099,7 +3100,24 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     const path = yield* Path.Path;
     const repoRoot = yield* RepoRoot;
     buildConfig.afterPack = path.join(repoRoot, "scripts/macos-after-pack.ts");
+    const selfSignedIdentity = signed
+      ? (yield* Config.String("T3CODE_MACOS_SELF_SIGN_IDENTITY").pipe(
+          Config.withDefault(""),
+        )).trim()
+      : "";
+    if (selfSignedIdentity) {
+      buildConfig.forceCodeSigning = true;
+    }
     buildConfig.mac = {
+      ...(selfSignedIdentity
+        ? {
+            identity: selfSignedIdentity,
+            notarize: false,
+            preAutoEntitlements: false,
+            timestamp: "none",
+          }
+        : {}),
+
       target: target === "dmg" ? [target, "zip"] : [target],
       icon: "icon.icns",
       // Without an asset catalog, macOS 26 and newer draw some sizes of our .icns on a grey tile.
