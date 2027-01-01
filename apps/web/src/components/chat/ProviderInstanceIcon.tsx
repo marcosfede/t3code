@@ -13,6 +13,7 @@ import {
   AnthropicIcon,
   AntigravityIcon,
   ClaudeAI,
+  DevinIcon,
   Icon,
   OllamaIcon,
   OpenAI,
@@ -29,6 +30,7 @@ import {
 } from "../settings/AcpRegistryIcon";
 
 const PROVIDER_ICON_BY_PROVIDER: Partial<Record<ProviderDriverKind, Icon>> = {
+  [ProviderDriverKind.make("devinCloud")]: DevinIcon,
   [ProviderDriverKind.make("codex")]: OpenAI,
   [ProviderDriverKind.make("claudeAgent")]: ClaudeAI,
   [ProviderDriverKind.make("antigravity")]: AntigravityIcon,

@@ -3576,6 +3576,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         selectedModel={selectedModel}
         selectedProviderModels={selectedProviderModels}
         composerModelOptions={composerModelOptions}
+        threadStarted={threadHasStarted(activeThread)}
         reportedModelSelection={reportedModelSelection}
         promptUltrathink={promptUltrathink}
         onPromptEdit={editPromptFromTraitsStable}

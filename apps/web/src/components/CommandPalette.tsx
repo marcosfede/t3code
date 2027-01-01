@@ -1,3 +1,5 @@
+import { ImportDevinCloudSession } from "./ImportDevinCloudSession";
+import { DevinIcon } from "./Icons";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type MessageResolver } from "../i18n/messages";
@@ -633,6 +635,7 @@ function OpenCommandPaletteDialog(props: {
     null,
   );
   const [isPickingProjectFolder, setIsPickingProjectFolder] = useState(false);
+  const [isImportingDevinCloud, setIsImportingDevinCloud] = useState(false);
   const [addProjectCloneFlow, setAddProjectCloneFlow] = useState<AddProjectCloneFlow | null>(null);
   const [newProjectFlow, setNewProjectFlow] = useState<{
     readonly environmentId: EnvironmentId;
@@ -1539,7 +1542,19 @@ function OpenCommandPaletteDialog(props: {
     if (defaultOption) startNewProject(defaultOption.environmentId, null);
   };
 
-  const actionItems: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [];
+  const actionItems: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [
+    {
+      kind: "action",
+      value: "action:import-devin-cloud",
+      searchTerms: ["import", "devin", "cloud", "session", "conversation", "attach", "link"],
+      title: gt`Import Devin Cloud session`,
+      icon: <LinkIcon className={ITEM_ICON_CLASS} />,
+      keepOpen: true,
+      run: async () => {
+        setIsImportingDevinCloud(true);
+      },
+    },
+  ];
 
   if (projects.length > 0) {
     const activeProjectTitle =
@@ -2053,6 +2068,23 @@ function OpenCommandPaletteDialog(props: {
       icon: <WorkflowIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/workflows" });
+      },
+    });
+  }
+
+  if (
+    [...providersByEnvironment.values()].some((providers) =>
+      providers.some((provider) => provider.enabled && provider.driver === "devinCloud"),
+    )
+  ) {
+    actionItems.push({
+      kind: "action",
+      value: "action:devin-sessions",
+      searchTerms: ["devin", "sessions", "cloud", "import", "open"],
+      title: gt`Open Devin sessions`,
+      icon: <DevinIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/devin-sessions" });
       },
     });
   }
@@ -3676,6 +3708,27 @@ function OpenCommandPaletteDialog(props: {
       <T>Searching messages…</T>
     </span>
   ) : null;
+
+  if (isImportingDevinCloud) {
+    const projectRef = resolveThreadActionProjectRef({
+      activeThread: activeThread ?? undefined,
+      activeDraftThread,
+      defaultProjectRef,
+      handleNewThread,
+    });
+    return (
+      <ImportDevinCloudSession
+        projects={projects}
+        initialProject={projects.find(
+          (project) =>
+            project.id === projectRef?.projectId &&
+            project.environmentId === projectRef.environmentId,
+        )}
+        onBack={() => setIsImportingDevinCloud(false)}
+        onClose={() => setOpen(false)}
+      />
+    );
+  }
 
   return (
     <CommandPaletteContent

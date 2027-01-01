@@ -1,3 +1,4 @@
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { useState } from "react";
 import { type ArgumentRow, commandArgumentsEqual } from "@t3tools/client-runtime/argument-rows";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -120,6 +121,8 @@ function ProviderCommandArguments({
 }
 
 interface ProviderSettingsFormProps {
+  readonly organizations?: ServerProvider["organizations"];
+  readonly onLoadOrganizations?: (() => Promise<unknown>) | undefined;
   readonly definition: SettingsFormDefinition;
   readonly value: unknown;
   readonly idPrefix: string;
@@ -189,7 +192,11 @@ function ProviderSettingsSelect({
   size,
   className,
   onChange,
+  onLoadOptions,
+  optionsStatus,
 }: {
+  readonly onLoadOptions?: (() => void) | undefined;
+  readonly optionsStatus?: string | undefined;
   readonly field: ProviderSettingsFieldModel;
   readonly value: unknown;
   readonly inputId: string;
@@ -200,10 +207,15 @@ function ProviderSettingsSelect({
   const options = field.options ?? [];
   const fallback = options[0]?.value ?? "";
   const current = readSelectValue(value, field.key, options);
-  const label = options.find((option) => option.value === current)?.label ?? current;
+  const label =
+    options.find((option) => option.value === current)?.label ??
+    (field.key === "organizationId" ? "Selected organization" : current);
   return (
     <Select
       value={current}
+      onOpenChange={(open) => {
+        if (open) onLoadOptions?.();
+      }}
       onValueChange={(next) => {
         if (typeof next !== "string") return;
         onChange(nextProviderConfigWithFieldValue(value, field, next === fallback ? "" : next));
@@ -213,6 +225,11 @@ function ProviderSettingsSelect({
         <SelectValue>{label}</SelectValue>
       </SelectTrigger>
       <SelectPopup align="start" alignItemWithTrigger={false}>
+        {optionsStatus ? (
+          <div role="status" className="px-2 py-1.5 text-xs text-muted-foreground">
+            {optionsStatus}
+          </div>
+        ) : null}
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
             {option.label}
@@ -270,6 +287,8 @@ function ProviderSettingsTextInput({
 }
 
 interface ProviderSettingsFieldRowProps {
+  readonly onLoadOptions?: (() => void) | undefined;
+  readonly optionsStatus?: string | undefined;
   readonly field: ProviderSettingsFieldModel;
   readonly value: unknown;
   readonly idPrefix: string;
@@ -279,6 +298,8 @@ interface ProviderSettingsFieldRowProps {
 }
 
 function ProviderSettingsFieldRow({
+  onLoadOptions,
+  optionsStatus,
   field,
   value,
   idPrefix,
@@ -344,6 +365,8 @@ function ProviderSettingsFieldRow({
       />
     ) : field.control === "select" ? (
       <ProviderSettingsSelect
+        onLoadOptions={onLoadOptions}
+        optionsStatus={optionsStatus}
         field={field}
         value={value}
         inputId={inputId}
@@ -428,6 +451,8 @@ function ProviderSettingsFieldRow({
 }
 
 export function ProviderSettingsForm({
+  organizations,
+  onLoadOrganizations,
   definition,
   value,
   idPrefix,
@@ -437,13 +462,26 @@ export function ProviderSettingsForm({
   part,
 }: ProviderSettingsFormProps) {
   const resolve = useMessages();
-  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve).filter(
-    (field) => part === undefined || (field.signIn === true) === (part === "signIn"),
-  );
+  const fields = deriveProviderSettingsFields(
+    definition,
+    value ?? {},
+    resolve,
+    organizations,
+  ).filter((field) => part === undefined || (field.signIn === true) === (part === "signIn"));
   const isLocalAcp =
     part !== "signIn" &&
     definition.driverKind === "acpRegistry" &&
     readProviderConfigString(value, "source") === "local";
+  const [isLoadingOrganizations, setLoadingOrganizations] = useState(false);
+  const organizationStatus = isLoadingOrganizations
+    ? "Loading organizations…"
+    : !onLoadOrganizations
+      ? "Save and enable this provider to load organizations."
+      : organizations?.length === 0
+        ? "No organizations available for this account."
+        : organizations === undefined
+          ? "Open the picker to load organizations. If loading fails, close and reopen to retry."
+          : undefined;
 
   if (fields.length === 0) {
     return null;
@@ -455,6 +493,18 @@ export function ProviderSettingsForm({
         <ProviderSettingsFieldRow
           key={field.key}
           field={field}
+          onLoadOptions={
+            field.key === "organizationId" &&
+            organizations === undefined &&
+            onLoadOrganizations &&
+            !isLoadingOrganizations
+              ? () => {
+                  setLoadingOrganizations(true);
+                  void onLoadOrganizations().finally(() => setLoadingOrganizations(false));
+                }
+              : undefined
+          }
+          optionsStatus={field.key === "organizationId" ? organizationStatus : undefined}
           value={value}
           idPrefix={idPrefix}
           onChange={onChange}

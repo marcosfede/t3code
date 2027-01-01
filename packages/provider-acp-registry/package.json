@@ -5,6 +5,7 @@
   "exports": {
     "./client": "./src/client.ts",
     "./settings": "./src/settings.ts",
+    "./server/devinAcp": "./src/server/devinAcp.ts",
     "./server": "./src/server.ts",
     "./server/driver": "./src/server/driver.ts",
     "./testing": "./src/testing.ts",

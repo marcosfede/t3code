@@ -291,7 +291,18 @@ export function getReasoningTraitStep(
   return change?.modelOptions ? { prompt: change.prompt, modelOptions: change.modelOptions } : null;
 }
 
+/** Options the provider fixes at session start (e.g. the owning organization) are read-only once the thread has one. */
+export function isDescriptorLocked(
+  descriptor: ProviderOptionDescriptor,
+  threadStarted: boolean,
+): boolean {
+  return (
+    threadStarted && descriptor.type === "select" && descriptor.lockedAfterSessionStart === true
+  );
+}
+
 export interface TraitsMenuContentProps {
+  threadStarted?: boolean;
   provider: ProviderDriverKind;
   instanceId?: ProviderInstanceId;
   models: ReadonlyArray<ServerProviderModel>;
@@ -320,6 +331,7 @@ export function useTraitsSelection({
   reportedModelSelection,
   allowPromptInjectedEffort = true,
   includePlanAgent,
+  threadStarted = false,
   triggerClassName: _triggerClassName,
   ...persistence
 }: TraitsSelectionInput) {
@@ -355,6 +367,8 @@ export function useTraitsSelection({
   });
   return {
     ...selected,
+    isLocked: (descriptor: ProviderOptionDescriptor) =>
+      isDescriptorLocked(descriptor, threadStarted),
     /** The option a select shows, where an Ultrathink prompt owns the primary select. */
     selectValue: (descriptor: Extract<ProviderOptionDescriptor, { type: "select" }>) =>
       selected.ultrathinkPromptControlled && descriptor.id === selected.primarySelectDescriptor?.id
@@ -366,6 +380,7 @@ export function useTraitsSelection({
       descriptor: Extract<ProviderOptionDescriptor, { type: "select" }>,
       value: string,
     ) => {
+      if (isDescriptorLocked(descriptor, threadStarted)) return;
       // Whether a pick applies, and the options it writes, do not depend on the prompt text.
       const change = getTraitSelectChange(selected, descriptor, "", value);
       if (!change) return;
@@ -456,7 +471,10 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
                   value={option.id}
                   hideIndicator
                   closeOnClick={closeOnClick}
-                  disabled={ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id}
+                  disabled={
+                    traits.isLocked(descriptor) ||
+                    (ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id)
+                  }
                 >
                   <span className="flex w-full min-w-0 flex-col">
                     <span className="flex min-w-0 items-center gap-1">
