@@ -16,6 +16,61 @@ import {
 } from "./providerSettingsForm.ts";
 
 describe("ProviderSettingsForm helpers", () => {
+  it.each(["devinCloud"])(
+    "selects organizations by name and clears the override for %s",
+    (driver) => {
+      const cloud = providerClients.get(ProviderDriverKind.make(driver))!;
+      const local = providerClients.get(ProviderDriverKind.make("codex"))!;
+      const field = deriveProviderSettingsFields(cloud, undefined, undefined, [
+        { id: "org-selected", name: "Work" },
+      ]).find((field) => field.key === "organizationId");
+      expect(field).toMatchObject({
+        label: "Organization",
+        control: "select",
+        options: [
+          { value: "", label: "Default organization" },
+          { value: "org-selected", label: "Work" },
+        ],
+      });
+      expect(
+        deriveProviderSettingsFields(local).some((field) => field.key === "organizationId"),
+      ).toBe(false);
+      const configured = nextProviderConfigWithFieldValue(
+        { credentialsPath: "/custom/credentials.toml" },
+        field!,
+        "org-selected",
+      );
+      expect(configured).toEqual({
+        credentialsPath: "/custom/credentials.toml",
+        organizationId: "org-selected",
+      });
+      expect(nextProviderConfigWithFieldValue(configured, field!, "")).toEqual({
+        credentialsPath: "/custom/credentials.toml",
+      });
+    },
+  );
+  it("configures the cloud CLI and clears legacy credentials without losing organization settings", () => {
+    const cloud = providerClients.get(ProviderDriverKind.make("devinCloud"))!;
+    const fields = deriveProviderSettingsFields(cloud);
+    const binary = fields.find((field) => field.key === "binaryPath")!;
+    const credentials = fields.find((field) => field.key === "credentialsPath")!;
+    const configured = nextProviderConfigWithFieldValue(
+      {
+        organizationId: "org-selected",
+        credentialsPath: "/custom/credentials.toml",
+      },
+      binary,
+      "devin-stable",
+    );
+    expect(nextProviderConfigWithFieldValue(configured, credentials, "")).toEqual({
+      organizationId: "org-selected",
+      binaryPath: "devin-stable",
+    });
+    expect(
+      nextProviderConfigWithFieldValue({ binaryPath: "devin-stable" }, binary, ""),
+    ).toBeUndefined();
+  });
+
   it("links the Bitbucket API token description to token creation with the required scopes", () => {
     const settingsSchema = sourceControlClients.get("bitbucket").settings;
     if (settingsSchema === undefined) throw new Error("Bitbucket has no settings schema");

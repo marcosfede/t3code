@@ -315,6 +315,7 @@ type ThreadSettingsSessionProps = {
   readonly selectedModel: ModelSelection | null;
   readonly prompt: string;
   readonly onPromptChange: (prompt: string) => void;
+  readonly threadStarted?: boolean;
   readonly reportedModelSelection?: ModelSelection | null;
   readonly onSelectModel: (option: ModelOption) => void;
   readonly onClose: () => void;
@@ -358,6 +359,7 @@ type ThreadSettingsSessionValue = {
   readonly promptTraits: ReturnType<typeof getPromptControlledTraits>;
   readonly displayedModelSelection: ModelSelection | null;
   readonly currentModelLabel: string | undefined;
+  readonly threadStarted: boolean;
   readonly reportedModelSelection: ModelSelection | null;
   readonly providerExpansionOverrides: ReadonlySet<string>;
   readonly rail: string;
@@ -624,6 +626,7 @@ function ThreadSettingsSessionProvider(
     promptTraits,
     displayedModelSelection: props.selectedModel,
     currentModelLabel: appliedModel?.shortName ?? props.selectedModel?.model,
+    threadStarted: props.threadStarted === true,
     reportedModelSelection: props.reportedModelSelection ?? null,
     favoriteKeys,
     favoritesLoaded,
@@ -963,6 +966,7 @@ function ThreadSettingsOptionsItem(props: {
                     id: choice.id,
                     label: choice.label,
                     description: choice.description,
+                    disabled: session.threadStarted && descriptor.lockedAfterSessionStart === true,
                     selected: choice.id === selected,
                     onPress: () => {
                       if (primary && session.promptTraits.ultrathinkInBodyText) {
@@ -1431,6 +1435,11 @@ export function ExistingThreadSettingsRouteScreen({
       selectedModel={modelSelection}
       prompt={prompt}
       onPromptChange={(text) => setComposerDraftText(draftKey, text)}
+      threadStarted={
+        selectedThread.latestRun !== null ||
+        selectedThread.latestUserMessageAt !== null ||
+        selectedThread.runtime != null
+      }
       reportedModelSelection={reportedModelSelection}
       onSelectModel={({ selection }) => {
         rememberModelOptions(selection);

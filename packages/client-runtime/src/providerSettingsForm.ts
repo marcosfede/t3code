@@ -219,6 +219,7 @@ export function deriveProviderSettingsFields(
   definition: SettingsFormDefinition,
   value?: unknown,
   resolve: M = mSource,
+  organizations?: ReadonlyArray<{ readonly id: string; readonly name: string }>,
 ): ReadonlyArray<ProviderSettingsFieldModel> {
   const isLocalAcp =
     definition.driverKind === "acpRegistry" &&
@@ -299,10 +300,17 @@ export function deriveProviderSettingsFields(
           accepts: fieldAcceptsString(fieldSchema),
           ...(formAnnotation.control === "select" && formAnnotation.options
             ? {
-                options: formAnnotation.options.map((option) => ({
-                  ...option,
-                  label: packageFieldText(option.label, resolve),
-                })),
+                options: [
+                  ...formAnnotation.options.map((option) => ({
+                    ...option,
+                    label: packageFieldText(option.label, resolve),
+                  })),
+                  ...(key === "organizationId" &&
+                  definition.driverKind === "devinCloud" &&
+                  organizations
+                    ? organizations.map((org) => ({ value: org.id, label: org.name }))
+                    : []),
+                ],
               }
             : {}),
         } satisfies ProviderSettingsFieldModel,

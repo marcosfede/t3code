@@ -1,3 +1,5 @@
+import { serverEnvironment } from "../../state/server";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { usageAccessReadsSentence } from "@t3tools/client-runtime/state/usage-access";
 import {
   readInstanceCustomModels,
@@ -278,6 +280,7 @@ export function ProviderInstanceDetail({
     (tone === "warning" || tone === "danger") && !fixedByAccountRow && !isReinstall && !progress;
   const missing = showsProblem ? missingProviderProgram(provider, instance.config, m) : null;
   const problemDetail = missing?.detail ?? summary.detail;
+  const refresh = useAtomCommand(serverEnvironment.refreshProviders, { reportFailure: false });
   const urlAuthAction = provider?.auth.action;
   const email = provider?.auth.email?.trim();
 
@@ -649,6 +652,12 @@ export function ProviderInstanceDetail({
             <ProviderSettingsForm
               definition={driverOption}
               part="launch"
+              organizations={provider?.organizations}
+              onLoadOrganizations={
+                provider?.enabled
+                  ? () => refresh({ environmentId, input: { instanceId, refreshModels: true } })
+                  : undefined
+              }
               value={instance.config}
               idPrefix={`provider-instance-${instanceId}`}
               onChange={(config) => onUpdate(withProviderConfig(instance, config))}

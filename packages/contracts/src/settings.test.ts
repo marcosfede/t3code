@@ -12,6 +12,7 @@ import {
   ClientSettingsSchema,
   ClaudeSettings,
   DEFAULT_SERVER_SETTINGS,
+  DevinCloudSettings,
   requiredScopesForProjectMutation,
   resolveIdleCompaction,
   resolveProjectProviderInstanceEnabled,
@@ -117,6 +118,22 @@ describe("ServerSettings secret providers", () => {
         decodeServerSettings({ providerInstances: providerInstances(invalid) }),
       ).toThrow();
     }
+  });
+});
+
+describe("Devin Cloud settings", () => {
+  const decodeDevinCloudSettings = Schema.decodeUnknownSync(DevinCloudSettings);
+  const encodeDevinCloudSettings = Schema.encodeSync(DevinCloudSettings);
+
+  it("defaults to the devin CLI and round-trips an organization override", () => {
+    expect(decodeDevinCloudSettings({})).toMatchObject({ enabled: true, binaryPath: "devin" });
+    expect(decodeDevinCloudSettings({})).not.toHaveProperty("organizationId");
+    const settings = decodeDevinCloudSettings({
+      organizationId: " org-selected ",
+      credentialsPath: "/legacy",
+    });
+    expect(encodeDevinCloudSettings(settings)).toMatchObject({ organizationId: "org-selected" });
+    expect(() => decodeDevinCloudSettings({ organizationId: " " })).toThrow();
   });
 });
 

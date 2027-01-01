@@ -24,7 +24,12 @@ import { hasMcpFailuresAtom } from "../../state/presentation";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { useWrappedUnopened } from "../../state/wrappedNotice";
 import { cn } from "../../lib/utils";
-import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
+import { DevinIcon } from "../Icons";
+import {
+  useEnvironmentProviders,
+  useIssuesSupported,
+  usePullRequestsSupported,
+} from "../../state/environments";
 import { T3Wordmark } from "../T3Wordmark";
 import {
   resolveEnvironmentIdentificationPillLabel,
@@ -254,6 +259,9 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const isWrappedUnopened = useWrappedUnopened();
   const pullRequestsSupported = usePullRequestsSupported();
+  const devinSupported = [...useEnvironmentProviders().values()].some((providers) =>
+    providers.some((provider) => provider.enabled && provider.driver === "devinCloud"),
+  );
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
   const closeMobileSidebar = () => {
@@ -328,6 +336,16 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               icon={<PullRequestGlyph.pullRequest />}
               label={gt`Pull requests`}
               onClick={handlePullRequestsClick}
+            />
+          ) : null}
+          {devinSupported ? (
+            <SidebarUtilityItem
+              icon={<DevinIcon className="[&_path]:fill-current" />}
+              label={gt`Devin sessions`}
+              onClick={() => {
+                closeMobileSidebar();
+                void navigate({ to: "/devin-sessions" });
+              }}
             />
           ) : null}
           {issuesSupported && !hiddenEntries.includes("issues") ? (

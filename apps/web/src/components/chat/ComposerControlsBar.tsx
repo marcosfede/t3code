@@ -50,6 +50,7 @@ export function ComposerControlsBar(props: {
   selectedModel: string;
   selectedProviderModels: ServerProvider["models"];
   composerModelOptions: ReturnType<typeof useComposerProviderModel>["composerModelOptions"];
+  threadStarted: boolean;
   reportedModelSelection: ChatComposerProps["reportedModelSelection"];
   promptUltrathink: PromptUltrathink;
   onPromptEdit: (edit: (prompt: string) => string) => void;
@@ -164,6 +165,7 @@ export function ComposerControlsBar(props: {
     model: selectedModel,
     models: selectedProviderModels,
     modelOptions: composerModelOptions?.[selectedInstanceId],
+    threadStarted: props.threadStarted,
     reportedModelSelection,
     promptUltrathink,
     onPromptEdit,

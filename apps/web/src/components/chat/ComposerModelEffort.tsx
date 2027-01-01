@@ -374,7 +374,7 @@ function EffortRows(props: { control: ColumnControl; traits: TraitsSelection; lo
           tabStop={shown ? option.id === value : index === 0}
           description={option.description}
           isDefault={option.isDefault}
-          disabled={locked}
+          disabled={locked || traits.isLocked(control.descriptor)}
           onPick={() => traits.changeSelect(control.descriptor, option.id)}
         />
       ))}
@@ -414,7 +414,7 @@ function OptionMenuRow(props: {
   const current = choices.find((choice) => choice.id === value)?.label ?? "";
   return (
     <Menu
-      open={open}
+      open={open && !traits.isLocked(descriptor)}
       // A modal menu would cover the picker, so the next click there would only close it.
       modal={false}
       onOpenChange={setOpen}
