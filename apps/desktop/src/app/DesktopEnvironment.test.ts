@@ -39,6 +39,14 @@ const makeEnvironment = (
 ) => DesktopEnvironment.DesktopEnvironment.pipe(Effect.provide(layerEnvironment(overrides, env)));
 
 describe("DesktopEnvironment", () => {
+  it("identifies packaged fork releases as Devin", () => {
+    const branding = DesktopEnvironment.resolveDesktopAppBranding({
+      isDevelopment: false,
+      appVersion: "0.1.18-fork.2",
+    });
+    assert.strictEqual(branding.displayName, "T3 Code (Devin)");
+  });
+
   it.effect("uses the packaged Windows server sidecar as the backend root", () =>
     Effect.gen(function* () {
       const environment = yield* makeEnvironment({

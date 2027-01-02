@@ -103,7 +103,7 @@ export const desktopClerkFrontendApiHostname = resolveDesktopClerkFrontendApiHos
 
 const decodeLaunchInstanceMetadata = Schema.decodeUnknownOption(
   Schema.Struct({
-    stageLabel: Schema.Literals(["Dev", "Beta", "Nightly"]),
+    stageLabel: Schema.Literals(["Dev", "Beta", "Devin", "Nightly"]),
     execPath: Schema.String,
   }),
 );

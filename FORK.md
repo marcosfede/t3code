@@ -14,6 +14,7 @@ Rules:
 - **D2 In-product updates.** Packaged builds update from this fork's Latest release, signed with the persistent `T3 Code Fork (marcosfede)` identity, so existing installs accept new releases. Check: the release's `app-update.yml` points at `marcosfede/t3code`, and the release is Latest.
 - **D3 Fork-only CI.** `.github/workflows` contains only `release-fork.yml` and `sync-upstream.yml`, removed and re-added as one trailing `ci(fork): drop upstream workflows` commit around each rebase. Check: `ls .github/workflows`.
 - **D4 Daily upstream sync.** `sync-upstream.yml` rebases `devin` onto `upstream/main` daily and on dispatch. A conflict fails the run for manual resolution with `.devin/skills/sync-upstream`. Check: latest Sync upstream run.
+- **D5 Fork branding.** Fork releases use `T3 Code (Devin)` for the desktop package and app title. Check with `scripts/build-desktop-artifact.test.ts` and `apps/desktop/src/app/DesktopEnvironment.test.ts`.
 
 ## Privacy
 

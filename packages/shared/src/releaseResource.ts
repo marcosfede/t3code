@@ -1,5 +1,7 @@
 import { type CliReleaseChannel, cliReleaseChannelOf } from "./cliRelease.ts";
 
+export const isForkVersion = (version: string): boolean => /-fork\.\d+$/.test(version);
+
 export type ReleaseChannel = "dev" | CliReleaseChannel;
 
 // Desktop PR preview builds are stamped `X.Y.Z-pr.<number>.<run>`; the CLI updater must not see them as preview.

@@ -15,6 +15,7 @@ import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopConfig from "./DesktopConfig.ts";
 import { resolveLinuxDesktopEntryName } from "./DesktopEarlyElectronStartup.ts";
 import { resolveDesktopBaseDir, resolveDesktopStateDir } from "./DesktopStatePaths.ts";
+import { isForkVersion } from "@t3tools/shared/releaseResource";
 import { isNightlyDesktopVersion } from "../updates/updateChannels.ts";
 import { CLIENT_SETTINGS_FILE_NAME } from "@t3tools/shared/clientSettingsFile";
 import type { OtlpProtocol } from "@t3tools/shared/observability";
@@ -99,6 +100,7 @@ function resolveDesktopAppStageLabel(input: {
     return "Dev";
   }
 
+  if (isForkVersion(input.appVersion)) return "Devin";
   return isNightlyDesktopVersion(input.appVersion) ? "Nightly" : "Beta";
 }
 

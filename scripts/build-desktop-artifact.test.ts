@@ -26,6 +26,7 @@ import {
   packWindowsServerAsar,
   pruneOnnxBindings,
   renderMacPasskeyEntitlements,
+  resolveDesktopProductName,
   resolveMacFileExclusions,
   resolveMacWebAuthnEntitlements,
   resolveMacPasskeySigningConfiguration,
@@ -54,6 +55,11 @@ import {
 } from "./update-release-package-versions.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
+
+it("names fork packages separately from beta releases", () => {
+  assert.strictEqual(resolveDesktopProductName("0.1.18-fork.2"), "T3 Code (Devin)");
+  assert.strictEqual(resolveDesktopProductName("0.1.18"), "T3 Code (Beta)");
+});
 
 // Keeps pnpm from auto-installing TypeScript, a types-only peer, into the app.
 

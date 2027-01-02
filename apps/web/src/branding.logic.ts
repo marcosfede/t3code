@@ -1,3 +1,5 @@
+import { isForkVersion } from "@t3tools/shared/releaseResource";
+
 const NIGHTLY_SERVER_VERSION_PATTERN = /^[^-+]+-(?:nightly|preview)\.\d{8}\.\d+$/;
 
 export function formatAppDisplayName(input: {
@@ -32,6 +34,10 @@ export function resolveServerBackedAppStageLabel(input: {
   readonly primaryServerVersion: string | null | undefined;
   readonly fallbackStageLabel: string;
 }): string {
+  if (input.primaryServerVersion && isForkVersion(input.primaryServerVersion)) {
+    // oxlint-disable-next-line t3code/no-untranslated-copy -- fork product name
+    return "Devin";
+  }
   return input.primaryServerVersion &&
     NIGHTLY_SERVER_VERSION_PATTERN.test(input.primaryServerVersion)
     ? // oxlint-disable-next-line t3code/no-untranslated-copy -- release channel name, part of the product name
